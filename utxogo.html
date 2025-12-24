@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTXOGO - Find & Track Your UTXOs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .search-mode {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-mode button {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .search-mode button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .address-display {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            word-break: break-all;
+        }
+        
+        .address-display strong {
+            color: #667eea;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .result-summary {
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-summary h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .utxo-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .utxo-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .utxo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        
+        .utxo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .utxo-amount {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .utxo-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-unspent {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-spent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .utxo-details {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .utxo-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .utxo-detail:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .detail-value {
+            color: #333;
+            word-break: break-all;
+            text-align: right;
+            max-width: 70%;
+        }
+        
+        .txid-link {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .txid-link:hover {
+            text-decoration: underline;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+        
+        .warning strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 UTXOGO</h1>
+            <p>Find and track your UTXOs on Bitcoin SV</p>
+        </div>
+        
+        <div class="content">
+            <div class="warning">
+                <strong>⚠️ Security Notice</strong>
+                This tool processes private keys entirely in your browser. No data is sent to any server except public blockchain queries to the selected API provider. Never enter private keys on untrusted devices or networks.
+            </div>
+            
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="apiProvider">API Provider</label>
+                    <select id="apiProvider">
+                        <option value="bitails" selected>Bitails (Recommended)</option>
+                        <option value="whatsonchain">WhatsOnChain</option>
+                        <option value="junglebus">JungleBus (Experimental)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="privateKey">Private Key (WIF format)</label>
+                    <input type="text" id="privateKey" placeholder="Enter private key in WIF format (starts with 5, K, or L)">
+                </div>
+                
+                <div class="search-mode">
+                    <button type="button" class="mode-btn active" data-mode="block">Block Range</button>
+                    <button type="button" class="mode-btn" data-mode="date">Date Range</button>
+                </div>
+                
+                <div id="blockMode" class="mode-section">
+                    <div class="form-group">
+                        <label for="startBlock">Start Block Height (optional)</label>
+                        <input type="number" id="startBlock" placeholder="e.g., 700000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endBlock">End Block Height (optional)</label>
+                        <input type="number" id="endBlock" placeholder="e.g., 750000 (leave empty for latest)">
+                    </div>
+                </div>
+                
+                <div id="dateMode" class="mode-section" style="display: none;">
+                    <div class="form-group">
+                        <label for="startDate">Start Date (optional)</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endDate">End Date (optional)</label>
+                        <input type="date" id="endDate">
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="searchUTXOs()">Search UTXOs</button>
+            </div>
+            
+            <div id="addressDisplay" class="address-display" style="display: none;"></div>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Searching blockchain...</p>
+            </div>
+            
+            <div id="results" class="results" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/bsv@1.5.6/bsv.min.js"></script>
+    <script>
+        // API Provider configurations
+        const API_PROVIDERS = {
+            bitails: {
+                name: 'Bitails',
+                baseUrl: 'https://api.bitails.io',
+                explorer: 'https://bitails.io'
+            },
+            whatsonchain: {
+                name: 'WhatsOnChain',
+                baseUrl: 'https://api.whatsonchain.com/v1/bsv/main',
+                explorer: 'https://whatsonchain.com'
+            },
+            junglebus: {
+                name: 'JungleBus',
+                baseUrl: 'https://junglebus.gorillapool.io/v1',
+                explorer: 'https://whatsonchain.com'
+            }
+        };
+        
+        // Mode switching
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const mode = this.dataset.mode;
+                document.getElementById('blockMode').style.display = mode === 'block' ? 'block' : 'none';
+                document.getElementById('dateMode').style.display = mode === 'date' ? 'block' : 'none';
+            });
+        });
+        
+        // Approximate block height from date (BSV targets ~10 min blocks, 6 per hour, 144 per day)
+        function dateToBlockHeight(date) {
+            // BSV genesis block: 2009-01-03
+            const genesisDate = new Date('2009-01-03T18:15:05Z');
+            const targetDate = new Date(date);
+            const daysDiff = (targetDate - genesisDate) / (1000 * 60 * 60 * 24);
+            return Math.floor(daysDiff * 144); // ~144 blocks per day
+        }
+        
+        async function searchUTXOs() {
+            const privateKeyWIF = document.getElementById('privateKey').value.trim();
+            
+            if (!privateKeyWIF) {
+                alert('Please enter a private key');
+                return;
+            }
+            
+            // Derive address from private key
+            let address;
+            try {
+                const privateKey = bsv.PrivateKey.fromWIF(privateKeyWIF);
+                address = privateKey.toAddress().toString();
+                
+                document.getElementById('addressDisplay').innerHTML = `
+                    <strong>Derived Address:</strong> ${address}
+                `;
+                document.getElementById('addressDisplay').style.display = 'block';
+            } catch (e) {
+                alert('Invalid private key format. Please enter a valid WIF private key.');
+                return;
+            }
+            
+            // Get block range
+            let startBlock = null;
+            let endBlock = null;
+            
+            const mode = document.querySelector('.mode-btn.active').dataset.mode;
+            
+            if (mode === 'block') {
+                startBlock = document.getElementById('startBlock').value;
+                endBlock = document.getElementById('endBlock').value;
+            } else {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                
+                if (startDate) startBlock = dateToBlockHeight(startDate);
+                if (endDate) endBlock = dateToBlockHeight(endDate);
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            try {
+                // Fetch UTXOs from Bitails API
+                const utxos = await fetchUTXOs(address, startBlock, endBlock);
+                displayResults(utxos, address, startBlock, endBlock);
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').innerHTML = `
+                    <div class="error">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('results').style.display = 'block';
+            }
+        }
+        
+        async function fetchUTXOs(address, startBlock, endBlock) {
+            const provider = document.getElementById('apiProvider').value;
+            const apiConfig = API_PROVIDERS[provider];
+            
+            try {
+                let history;
+                
+                // Fetch address history based on provider
+                if (provider === 'bitails') {
+                    const response = await fetch(`${apiConfig.baseUrl}/address/${address}/history?limit=1000`);
+                    if (!response.ok) throw new Error(`API error: ${response.status}`);
+                    history = await response.json();
+                } else if (provider === 'whatsonchain') {
+                    const response = await fetch(`${apiConfig.baseUrl}/address/${address}/history`);
+                    if (!response.ok) throw new Error(`API error: ${response.status}`);
+                    const data = await response.json();
+                    // Normalize WhatsOnChain format
+                    history = data.map(tx => ({
+                        txid: tx.tx_hash,
+                        height: tx.height || 0,
+                        time: tx.time || 0
+                    }));
+                } else if (provider === 'junglebus') {
+                    // JungleBus has different endpoints
+                    alert('JungleBus integration is experimental. Using WhatsOnChain as fallback.');
+                    const response = await fetch(`https://api.whatsonchain.com/v1/bsv/main/address/${address}/history`);
+                    if (!response.ok) throw new Error(`API error: ${response.status}`);
+                    const data = await response.json();
+                    history = data.map(tx => ({
+                        txid: tx.tx_hash,
+                        height: tx.height || 0,
+                        time: tx.time || 0
+                    }));
+                }
+            
+                // Filter by block range if specified
+                let filteredData = history;
+                
+                if (startBlock || endBlock) {
+                    filteredData = history.filter(item => {
+                        const blockHeight = item.height;
+                        if (startBlock && blockHeight < parseInt(startBlock)) return false;
+                        if (endBlock && blockHeight > parseInt(endBlock)) return false;
+                        return true;
+                    });
+                }
+                
+                // Get detailed UTXO information
+                const utxos = [];
+                for (const item of filteredData) {
+                    let txData;
+                    
+                    // Fetch transaction details based on provider
+                    if (provider === 'bitails') {
+                        const txResponse = await fetch(`${apiConfig.baseUrl}/tx/${item.txid}`);
+                        if (txResponse.ok) {
+                            txData = await txResponse.json();
+                        }
+                    } else if (provider === 'whatsonchain') {
+                        const txResponse = await fetch(`${apiConfig.baseUrl}/tx/hash/${item.txid}`);
+                        if (txResponse.ok) {
+                            const wocTx = await txResponse.json();
+                            // Normalize to common format
+                            txData = {
+                                outputs: wocTx.vout.map(vout => ({
+                                    value: Math.round(vout.value * 100000000), // Convert BSV to satoshis
+                                    address: vout.scriptPubKey?.addresses?.[0],
+                                    scriptPubKey: vout.scriptPubKey?.hex,
+                                    spent: false // WhatsOnChain doesn't provide spent status easily
+                                }))
+                            };
+                        }
+                    }
+                    
+                    if (txData) {
+                        // Find outputs that belong to our address
+                        txData.outputs.forEach((output, index) => {
+                            if (output.address === address) {
+                                utxos.push({
+                                    txid: item.txid,
+                                    vout: index,
+                                    amount: output.value / 100000000, // Convert satoshis to BSV
+                                    satoshis: output.value,
+                                    blockHeight: item.height,
+                                    blockTime: item.time,
+                                    spent: output.spent || false,
+                                    scriptPubKey: output.scriptPubKey || ''
+                                });
+                            }
+                        });
+                    }
+                    
+                    // Rate limiting - wait a bit between requests
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                
+                return utxos;
+            } catch (error) {
+                throw new Error(`${apiConfig.name} API error: ${error.message}`);
+            }
+        }
+        
+        function displayResults(utxos, address, startBlock, endBlock) {
+            document.getElementById('loading').style.display = 'none';
+            
+            const provider = document.getElementById('apiProvider').value;
+            const explorerUrl = API_PROVIDERS[provider].explorer;
+            
+            const totalAmount = utxos.reduce((sum, utxo) => sum + utxo.amount, 0);
+            const unspentCount = utxos.filter(u => !u.spent).length;
+            const spentCount = utxos.length - unspentCount;
+            
+            let html = `
+                <div class="result-summary">
+                    <h3>Search Results (via ${API_PROVIDERS[provider].name})</h3>
+                    <p><strong>Address:</strong> ${address}</p>
+                    ${startBlock ? `<p><strong>Start Block:</strong> ${startBlock}</p>` : ''}
+                    ${endBlock ? `<p><strong>End Block:</strong> ${endBlock}</p>` : ''}
+                    <p><strong>Total UTXOs Found:</strong> ${utxos.length}</p>
+                    <p><strong>Unspent:</strong> ${unspentCount} | <strong>Spent:</strong> ${spentCount}</p>
+                    <p><strong>Total Amount:</strong> ${totalAmount.toFixed(8)} BSV</p>
+                </div>
+                
+                <div class="utxo-list">
+            `;
+            
+            if (utxos.length === 0) {
+                html += '<p style="text-align: center; color: #666; padding: 40px;">No UTXOs found for the specified criteria.</p>';
+            } else {
+                utxos.forEach(utxo => {
+                    const date = new Date(utxo.blockTime * 1000).toLocaleString();
+                    html += `
+                        <div class="utxo-card">
+                            <div class="utxo-header">
+                                <div class="utxo-amount">${utxo.amount.toFixed(8)} BSV</div>
+                                <div class="utxo-status ${utxo.spent ? 'status-spent' : 'status-unspent'}">
+                                    ${utxo.spent ? 'SPENT' : 'UNSPENT'}
+                                </div>
+                            </div>
+                            <div class="utxo-details">
+                                <div class="utxo-detail">
+                                    <span class="detail-label">Transaction ID:</span>
+                                    <span class="detail-value">
+                                        <a href="${explorerUrl}/tx/${utxo.txid}" target="_blank" class="txid-link">
+                                            ${utxo.txid.substring(0, 16)}...
+                                        </a>
+                                    </span>
+                                </div>
+                                <div class="utxo-detail">
+                                    <span class="detail-label">Output Index:</span>
+                                    <span class="detail-value">${utxo.vout}</span>
+                                </div>
+                                <div class="utxo-detail">
+                                    <span class="detail-label">Block Height:</span>
+                                    <span class="detail-value">
+                                        <a href="${explorerUrl}/block/${utxo.blockHeight}" target="_blank" class="txid-link">
+                                            ${utxo.blockHeight}
+                                        </a>
+                                    </span>
+                                </div>
+                                <div class="utxo-detail">
+                                    <span class="detail-label">Block Time:</span>
+                                    <span class="detail-value">${date}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            html += '</div>';
+            
+            document.getElementById('results').innerHTML = html;
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

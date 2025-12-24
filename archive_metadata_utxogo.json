@@ -1,0 +1,84 @@
+{
+  "project": "UTXOGO",
+  "tagline": "UTXO + GO = UTXOGO",
+  "description": "Find and spend UTXOs on Bitcoin SV blockchain by private key and block range",
+  "version": "1.0.0",
+  "archived_at": "2025-12-24T03:47:38.853970Z",
+  "archive_type": "GitHub Repository",
+  "repository": "https://github.com/yourusername/utxogo",
+  "features": [
+    "Multi-API support (Bitails, WhatsOnChain, JungleBus)",
+    "Web and CLI interfaces",
+    "Date and block range filtering",
+    "Transaction creation and broadcasting",
+    "Automatic API fallback"
+  ],
+  "files": [
+    {
+      "filename": "utxogo.html",
+      "path": "utxogo.html",
+      "size": 24137,
+      "sha256": "374826bf482c5d922266acbb81c355c295079fe143cb3bc36145b0e693789045"
+    },
+    {
+      "filename": "utxogo_finder.py",
+      "path": "utxogo_finder.py",
+      "size": 10301,
+      "sha256": "5ed63a0343be2eb74d5afd6988486182861a7df99039519106367641f0eec547"
+    },
+    {
+      "filename": "utxogo_spender.py",
+      "path": "utxogo_spender.py",
+      "size": 18117,
+      "sha256": "bd47ff456bfed79eca04d8c2b492eb035487ee39bfadb6d3bd07d908640abed8"
+    },
+    {
+      "filename": "api_manager.py",
+      "path": "api_manager.py",
+      "size": 13387,
+      "sha256": "695ee4297142f1ad093d1bfa691d1eef00a30b020d0ab69539a7a1095cc89de8"
+    },
+    {
+      "filename": "requirements.txt",
+      "path": "requirements.txt",
+      "size": 30,
+      "sha256": "16cce750bb4b92712c6afbce06e9c4bc084f27e3b60265a2f91ecad59093a362"
+    },
+    {
+      "filename": "README_UTXOGO.md",
+      "path": "README_UTXOGO.md",
+      "size": 9123,
+      "sha256": "b0aef8f4a2275bcb367d67bf9544dd4e0612d321f193e8d372d545a3fa54f4c9"
+    },
+    {
+      "filename": "SPENDER_GUIDE.md",
+      "path": "SPENDER_GUIDE.md",
+      "size": 9055,
+      "sha256": "88d4e7ae47482de983be2dac1c4806459d839d2c9302a77cde1d18313eceb312"
+    },
+    {
+      "filename": "MULTI_API_GUIDE.md",
+      "path": "MULTI_API_GUIDE.md",
+      "size": 9117,
+      "sha256": "eb1d5fa941348627b22918cb405810d3dea5f57fe8f212d152b3864d0f7c2b3c"
+    },
+    {
+      "filename": "LICENSE",
+      "path": "LICENSE",
+      "size": 1095,
+      "sha256": "f574a90ece96db119e2dac4a616b1b456f124b5fc0d81490973bf900b76a5698"
+    },
+    {
+      "filename": "CONTRIBUTING.md",
+      "path": "CONTRIBUTING.md",
+      "size": 3490,
+      "sha256": "810a13062d8727946d788dc0f2674e3ba9982ffd64253146a55c53dbd4d12add"
+    },
+    {
+      "filename": ".gitignore",
+      "path": ".gitignore",
+      "size": 494,
+      "sha256": "ae09950da2f5b684780b3137641bc7a544382a0a49e1d19c08519b553b8827ce"
+    }
+  ]
+}
